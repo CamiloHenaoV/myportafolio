@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Camilo Henao — Portafolio</title>
+<link rel="stylesheet" href="styles.css">
+
+</head>
+<body>
+
+  <div id="ghost-eyes">
+    <span class="eye"></span>
+    <span class="eye"></span>
+  </div>
+
+  <div class="window">
+    <div class="titlebar">
+      <span class="dot r"></span>
+      <span class="dot y"></span>
+      <span class="dot g"></span>
+      <span class="filename">sobre-mi.dev</span>
+    </div>
+
+    <main>
+      <div class="prompt">$ whoami</div>
+      <h1>Camilo Henao</h1>
+      <p class="role">Desarrollador de software</p>
+
+      <section class="about">
+        <div class="label">// Sobre mí</div>
+        <p>
+          Soy estudiante de ingeniería en sistemas en 7º semestre, con interés
+          en la investigación, la inteligencia artificial y la ciencia de datos.
+          Me gusta construir soluciones que combinen tecnología, análisis y
+          aprendizaje para resolver problemas reales con un enfoque práctico.
+        </p>
+      </section>
+
+      <section class="skills">
+        <div class="label">// Habilidades</div>
+        <div class="skills-list">
+          <span class="skill">JavaScript</span>
+          <span class="skill">HTML / CSS</span>
+          <span class="skill">React</span>
+          <span class="skill">Angular</span>
+          <span class="skill">Node.js</span>
+          <span class="skill">Git</span>
+          <span class="skill">SQL</span>
+        </div>
+      </section>
+
+      <section class="repos">
+        <div class="label">// Trabajos (repos de GitHub)</div>
+        <div id="repos-container">
+          <p class="repos-status">Cargando repositorios...</p>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <span>© 2026</span>
+      <a href="https://github.com/CamiloHenaoV" target="_blank" rel="noopener">github.com/CamiloHenaoV</a>
+    </footer>
+  </div>
+
+  <script>
+    // Los ojos siguen levemente al cursor
+    const eyes = document.querySelectorAll('.eye');
+    document.addEventListener('mousemove', (e) => {
+      const x = (e.clientX / window.innerWidth - 0.5) * 6;
+      const y = (e.clientY / window.innerHeight - 0.5) * 6;
+      eyes.forEach(eye => {
+        eye.style.setProperty('--ex', x + 'px');
+        eye.style.setProperty('--ey', y + 'px');
+      });
+    });
+
+    // Carga repos reales desde la API pública de GitHub
+    const GITHUB_USER = 'CamiloHenaoV';
+    const container = document.getElementById('repos-container');
+
+    fetch(`https://api.github.com/users/${GITHUB_USER}/repos?sort=updated&per_page=100`)
+      .then(res => {
+        if (!res.ok) throw new Error('No se pudo cargar');
+        return res.json();
+      })
+      .then(repos => {
+        const filtered = repos
+          .filter(r => !r.fork)
+          .sort((a, b) => new Date(b.updated_at) - new Date(a.updated_at))
+          .slice(0, 6);
+
+        if (filtered.length === 0) {
+          container.innerHTML = '<p class="repos-status">Aún no hay repositorios públicos para mostrar.</p>';
+          return;
+        }
+
+        container.innerHTML = `<div class="repos-grid">${
+          filtered.map(r => `
+            <a class="repo-card" href="${r.html_url}" target="_blank" rel="noopener">
+              <div class="repo-name">${r.name}</div>
+              <div class="repo-desc">${r.description ? r.description : 'Sin descripción'}</div>
+              <div class="repo-meta">
+                ${r.language ? `<span><span class="lang-dot"></span>${r.language}</span>` : ''}
+                <span>★ ${r.stargazers_count}</span>
+              </div>
+            </a>
+          `).join('')
+        }</div>`;
+      })
+      .catch(() => {
+        container.innerHTML = '<p class="repos-status">No se pudieron cargar los repositorios ahora mismo. Revisa el enlace en el pie de página.</p>';
+      });
+  </script>
+
+</body>
+</html>
